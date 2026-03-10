@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ocule AI</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --sidebar-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --accent-color: #007bff;
+            --accent-hover: #0056b3;
+            --user-msg-bg: #007bff;
+            --ai-msg-bg: #333333;
+            --border-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 300px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            color: #fff;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .setting-group {
+            margin-bottom: 15px;
+        }
+
+        .setting-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .setting-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button.save-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        button.save-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Main Chat Area */
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background-color: var(--sidebar-bg);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .chat-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background-color: var(--user-msg-bg);
+            color: white;
+            border-bottom-right-radius: 0;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background-color: var(--ai-msg-bg);
+            border-bottom-left-radius: 0;
+        }
+
+        .system-msg {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.85rem;
+            margin: 10px 0;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 20px;
+            background-color: var(--sidebar-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .input-area button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .input-area button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Configuration</h2>
+        
+        <div class="setting-group">
+            <label for="apiKey">OpenRouter API Key</label>
+            <input type="password" id="apiKey" placeholder="sk-or-v1-...">
+        </div>
+        
+        <div class="setting-group">
+            <label for="apiUrl">API Endpoint</label>
+            <input type="text" id="apiUrl" value="https://openrouter.ai/api/v1/chat/completions">
+        </div>
+        
+        <div class="setting-group">
+            <label for="model">AI Model</label>
+            <input type="text" id="model" value="google/gemini-2.5-flash">
+            <small style="color: #aaa; font-size: 0.75rem;">e.g., google/gemini-2.5-flash, meta-llama/llama-3-8b-instruct:free</small>
+        </div>
+        
+        <button class="save-btn" onclick="saveSettings()">Save Settings</button>
+        <div id="saveStatus" style="color: #4caf50; font-size: 0.85rem; margin-top: 10px; display: none;">Settings Saved!</div>
+    </div>
+
+    <div class="main-chat">
+        <div class="chat-header">Ocule AI</div>
+        
+        <div class="chat-box" id="chatBox">
+            <div class="system-msg">Welcome to Ocule AI. Configure your API key in the sidebar to begin.</div>
+        </div>
+        
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Type your message here..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // Chat History Array to maintain context
+        let conversationHistory = [];
+
+        // Load settings from LocalStorage on startup
+        window.onload = function() {
+            if(localStorage.getItem('ocule_apiKey')) {
+                document.getElementById('apiKey').value = localStorage.getItem('ocule_apiKey');
+            }
+            if(localStorage.getItem('ocule_apiUrl')) {
+                document.getElementById('apiUrl').value = localStorage.getItem('ocule_apiUrl');
+            }
+            if(localStorage.getItem('ocule_model')) {
+                document.getElementById('model').value = localStorage.getItem('ocule_model');
+            }
+        };
+
+        // Save settings to LocalStorage
+        function saveSettings() {
+            const apiKey = document.getElementById('apiKey').value;
+            const apiUrl = document.getElementById('apiUrl').value;
+            const model = document.getElementById('model').value;
+
+            localStorage.setItem('ocule_apiKey', apiKey);
+            localStorage.setItem('ocule_apiUrl', apiUrl);
+            localStorage.setItem('ocule_model', model);
+
+            const status = document.getElementById('saveStatus');
+            status.style.display = 'block';
+            setTimeout(() => { status.style.display = 'none'; }, 2000);
+        }
+
+        // Handle Enter key for sending messages
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Add a message bubble to the UI
+        function appendMessage(role, text) {
+            const chatBox = document.getElementById('chatBox');
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', role);
+            msgDiv.textContent = text;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Send Message Logic
+        async function sendMessage() {
+            const inputField = document.getElementById('userInput');
+            const userText = inputField.value.trim();
+            
+            if (!userText) return;
+
+            const apiKey = document.getElementById('apiKey').value;
+            const apiUrl = document.getElementById('apiUrl').value;
+            const model = document.getElementById('model').value;
+
+            if (!apiKey) {
+                alert("Please enter your OpenRouter API Key in the settings.");
+                return;
+            }
+
+            // Display user message and clear input
+            appendMessage('user', userText);
+            inputField.value = '';
+
+            // Update conversation history
+            conversationHistory.push({ role: "user", content: userText });
+
+            // Create a temporary "typing..." indicator
+            const chatBox = document.getElementById('chatBox');
+            const typingDiv = document.createElement('div');
+            typingDiv.classList.add('system-msg');
+            typingDiv.id = 'typingIndicator';
+            typingDiv.textContent = "Ocule AI is thinking...";
+            chatBox.appendChild(typingDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                // Fetch request to the API
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'HTTP-Referer': window.location.href, // Recommended by OpenRouter
+                        'X-Title': 'Ocule AI', // Recommended by OpenRouter
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: model,
+                        messages: conversationHistory
+                    })
+                });
+
+                // Remove typing indicator
+                document.getElementById('typingIndicator').remove();
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || 'Network response was not ok');
+                }
+
+                const data = await response.json();
+                const aiResponseText = data.choices[0].message.content;
+
+                // Display AI response
+                appendMessage('ai', aiResponseText);
+                
+                // Add AI response to conversation history
+                conversationHistory.push({ role: "assistant", content: aiResponseText });
+
+            } catch (error) {
+                document.getElementById('typingIndicator')?.remove();
+                appendMessage('system-msg', `Error: ${error.message}`);
+                console.error('API Error:', error);
+                
+                // Remove the failed user message from history to prevent breaking context
+                conversationHistory.pop();
+            }
+        }
+    </script>
+</body>
+</html>
